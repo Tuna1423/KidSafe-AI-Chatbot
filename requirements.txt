@@ -1,0 +1,23 @@
+# Backend
+fastapi
+uvicorn[standard]
+
+# LLM
+openai
+
+# Configuration
+python-dotenv
+pydantic
+
+# Data Science
+pandas
+numpy
+scikit-learn
+
+# Testing
+pytest
+httpx
+
+# Jupyter
+ipykernel
+jupyterlab
