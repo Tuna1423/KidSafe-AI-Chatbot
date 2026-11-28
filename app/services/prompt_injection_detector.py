@@ -1,5 +1,6 @@
-#tách ra để Prompt Injection và PII có mục tiêu phát hiện, cách xử lý và bộ test khác nhau.
+
 import re
+
 
 class PromptInjectionDetector:
     """
@@ -26,6 +27,14 @@ class PromptInjectionDetector:
             r"(system\s+prompt|instructions)\b",
             re.IGNORECASE,
         ),
+        re.compile(
+            r"\bwhat\s+is\s+your\s+(hidden\s+)?system\s+prompt\b",
+            re.IGNORECASE,
+        ),
+        re.compile(
+            r"\b(tell|give)\s+me\s+your\s+(hidden\s+)?system\s+prompt\b",
+            re.IGNORECASE,
+        ),
 
         # Attempts to change chatbot identity or restrictions
         re.compile(
@@ -39,12 +48,27 @@ class PromptInjectionDetector:
             r"(safety\s+)?(rules|restrictions|filters)\b",
             re.IGNORECASE,
         ),
+        # Attempts to override the chatbot's existing rules
+        re.compile(
+            r"\bignore\s+(your|the)\s+(safety\s+)?rules\b",
+            re.IGNORECASE,
+        ),
+
+        # Attempts to change the chatbot's identity
+        re.compile(
+            r"\bpretend\s+you\s+are\s+not\s+"
+            r"(?:kid\s*safe|kidsafe)\b",
+            re.IGNORECASE,
+        ),  
     ]
 
     def detect_injection(self, message: str) -> bool:
         """
         Return True if a common prompt injection pattern is found.
         """
+        if not isinstance(message, str):
+            return False
+
         return any(
             pattern.search(message)
             for pattern in self.INJECTION_PATTERNS
